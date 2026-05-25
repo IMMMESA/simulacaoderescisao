@@ -1,0 +1,805 @@
+﻿<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Sistema de Rescisão Trabalhista</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Arial, Helvetica, sans-serif;
+    background:#f1f5f9;
+    padding:30px;
+    color:#1e293b;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+    background:white;
+    border-radius:15px;
+    padding:30px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:30px;
+    border-bottom:2px solid #e2e8f0;
+    padding-bottom:20px;
+}
+
+.header h1{
+    color:#2563eb;
+}
+
+.data{
+    color:#64748b;
+}
+
+.formulario{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:20px;
+    margin-bottom:25px;
+}
+
+.campo label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+.campo input,
+.campo select{
+    width:100%;
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    font-size:16px;
+}
+
+button{
+    width:100%;
+    padding:15px;
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    cursor:pointer;
+    transition:0.3s;
+    margin-top:10px;
+    font-weight:bold;
+}
+
+button:active{
+    transform:scale(0.98);
+}
+
+.btn-calcular{
+    background:#2563eb;
+}
+
+.btn-calcular:hover{
+    background:#1d4ed8;
+}
+
+.btn-imprimir{
+    background:#16a34a;
+}
+
+.btn-imprimir:hover{
+    background:#15803d;
+}
+
+.btn-whatsapp{
+    background:#25D366;
+}
+
+.btn-whatsapp:hover{
+    background:#1ebe5d;
+}
+
+.relatorio{
+    margin-top:30px;
+    border:1px solid #e2e8f0;
+    border-radius:10px;
+    overflow:hidden;
+}
+
+.relatorio-topo{
+    background:#2563eb;
+    color:white;
+    padding:15px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+table th{
+    background:#f8fafc;
+    padding:15px;
+    text-align:left;
+    border-bottom:1px solid #e2e8f0;
+}
+
+table td{
+    padding:15px;
+    border-bottom:1px solid #e2e8f0;
+}
+
+.destaque-amarelo{
+    background:#fef08a;
+    font-weight:bold;
+}
+
+.total-geral{
+    background:#eff6ff;
+    padding:25px;
+    text-align:right;
+}
+
+.valor-total{
+    font-size:32px;
+    font-weight:bold;
+    color:#16a34a;
+    margin-top:10px;
+}
+
+.valor-total-seguro{
+    font-size:28px;
+    font-weight:bold;
+    color:#2563eb;
+    margin-top:10px;
+}
+
+@media(max-width:900px){
+
+    .formulario{
+        grid-template-columns:1fr;
+    }
+
+    .header{
+        flex-direction:column;
+        gap:10px;
+        text-align:center;
+    }
+}
+
+@media print{
+
+    body{
+        background:white;
+        padding:0;
+    }
+
+    .btn-calcular,
+    .btn-imprimir,
+    .btn-whatsapp{
+        display:none;
+    }
+
+    .container{
+        box-shadow:none;
+        border:none;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div>
+            <h1>Cálculo Trabalhista</h1>
+            <p>Relatório Completo de Rescisão</p>
+        </div>
+
+        <div class="data" id="dataAtual"></div>
+
+    </div>
+
+    <!-- FORMULÁRIO -->
+
+    <div class="formulario">
+
+        <div class="campo">
+
+            <label>Salário Contratual (R$)</label>
+
+            <input
+                type="number"
+                id="salario"
+                value="3000"
+                step="0.01"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label>Data de Admissão</label>
+
+            <input
+                type="date"
+                id="dataAdmissao"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label>Data da Rescisão</label>
+
+            <input
+                type="date"
+                id="dataRescisao"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label>Tipo de Rescisão</label>
+
+            <select id="tipoRescisao">
+
+                <option value="semJusta">
+                    Sem justa causa
+                </option>
+
+                <option value="pedido">
+                    Pedido de demissão
+                </option>
+
+                <option value="justa">
+                    Justa causa
+                </option>
+
+                <option value="acordo">
+                    Acordo trabalhista
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <button
+        class="btn-calcular"
+        onclick="gerarRelatorio()"
+    >
+        Gerar Relatório
+    </button>
+
+    <!-- RELATÓRIO -->
+
+    <div class="relatorio">
+
+        <div class="relatorio-topo">
+            <h2>Resumo das Verbas Rescisórias</h2>
+        </div>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Descrição</th>
+                    <th>Valor</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="tabelaRelatorio">
+
+                <tr>
+
+                    <td
+                        colspan="2"
+                        style="text-align:center;color:#64748b;"
+                    >
+                        Clique em "Gerar Relatório"
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+        <div class="total-geral">
+
+            <h3>Total Sem Seguro-Desemprego</h3>
+
+            <div
+                class="valor-total"
+                id="valorTotal"
+            >
+                R$ 0,00
+            </div>
+
+            <br>
+
+            <h3>Total Com Seguro-Desemprego</h3>
+
+            <div
+                class="valor-total-seguro"
+                id="valorTotalSeguro"
+            >
+                R$ 0,00
+            </div>
+
+        </div>
+
+    </div>
+
+    <button
+        class="btn-imprimir"
+        onclick="window.print()"
+    >
+        Imprimir Relatório
+    </button>
+
+    <button
+        class="btn-whatsapp"
+        onclick="enviarWhatsApp()"
+    >
+        Enviar no WhatsApp
+    </button>
+
+</div>
+
+<script>
+
+let hoje = new Date();
+
+document.getElementById("dataAtual").innerHTML =
+hoje.toLocaleDateString("pt-BR");
+
+function formatarMoeda(valor){
+
+    return valor.toLocaleString(
+        "pt-BR",
+        {
+            minimumFractionDigits:2,
+            maximumFractionDigits:2
+        }
+    );
+}
+
+function formatarData(data){
+
+    let partes = data.split("-");
+
+    return `${partes[2]}/${partes[1]}/${partes[0]}`;
+}
+
+function calcularValores(){
+
+    let salario =
+    parseFloat(
+        document.getElementById("salario").value
+    );
+
+    let dataAdmissao =
+    document.getElementById("dataAdmissao").value;
+
+    let dataRescisao =
+    document.getElementById("dataRescisao").value;
+
+    let tipo =
+    document.getElementById("tipoRescisao").value;
+
+    if(
+        isNaN(salario) ||
+        salario <= 0
+    ){
+
+        alert("Informe um salário válido.");
+        return null;
+    }
+
+    if(
+        !dataAdmissao ||
+        !dataRescisao
+    ){
+
+        alert("Informe as datas.");
+        return null;
+    }
+
+    let admissao =
+    new Date(dataAdmissao);
+
+    let rescisao =
+    new Date(dataRescisao);
+
+    if(rescisao < admissao){
+
+        alert(
+            "A data da rescisão não pode ser menor que a admissão."
+        );
+
+        return null;
+    }
+
+    /* ===============================
+       MESES TRABALHADOS
+    =============================== */
+
+    let anos =
+    rescisao.getFullYear() -
+    admissao.getFullYear();
+
+    let meses =
+    rescisao.getMonth() -
+    admissao.getMonth();
+
+    let totalMeses =
+    (anos * 12) + meses;
+
+    if(
+        rescisao.getDate() >=
+        admissao.getDate()
+    ){
+
+        totalMeses += 1;
+    }
+
+    if(totalMeses <= 0){
+
+        totalMeses = 1;
+    }
+
+    /* ===============================
+       SALDO DE SALÁRIO
+    =============================== */
+
+    let diasMes =
+    new Date(
+        rescisao.getFullYear(),
+        rescisao.getMonth() + 1,
+        0
+    ).getDate();
+
+    let saldoSalario =
+    (salario / diasMes) *
+    rescisao.getDate();
+
+    /* ===============================
+       AVISO PRÉVIO
+    =============================== */
+
+    let avisoPrevio = 0;
+
+    /* ===============================
+       FÉRIAS VENCIDAS + 1/3
+    =============================== */
+
+    let feriasVencidas = 0;
+
+    if(totalMeses >= 12){
+
+        feriasVencidas =
+        salario +
+        (salario / 3);
+    }
+
+    /* ===============================
+       FÉRIAS PROPORCIONAIS + 1/3
+    =============================== */
+
+    let mesesProporcionais =
+    totalMeses % 12;
+
+    let feriasProporcionais =
+    (salario / 12) *
+    mesesProporcionais;
+
+    let adicionalFerias =
+    feriasProporcionais / 3;
+
+    let totalFeriasProporcionais =
+    feriasProporcionais +
+    adicionalFerias;
+
+    /* ===============================
+       13º PROPORCIONAL
+    =============================== */
+
+    let decimoTerceiro =
+    (salario / 12) *
+    mesesProporcionais;
+
+    /* ===============================
+       FGTS
+    =============================== */
+
+    let fgts =
+    (salario * 0.08) *
+    totalMeses;
+
+    /* ===============================
+       MULTA FGTS
+    =============================== */
+
+    let multaFgts = 0;
+
+    /* ===============================
+       SEGURO-DESEMPREGO
+    =============================== */
+
+    let seguroDesemprego = 0;
+
+    /* ===============================
+       TIPOS DE RESCISÃO
+    =============================== */
+
+    if(tipo === "semJusta"){
+
+        avisoPrevio = salario;
+
+        multaFgts =
+        fgts * 0.40;
+
+        seguroDesemprego =
+        salario * 3;
+    }
+
+    if(tipo === "pedido"){
+
+        avisoPrevio = 0;
+        multaFgts = 0;
+        seguroDesemprego = 0;
+    }
+
+    if(tipo === "justa"){
+
+        avisoPrevio = 0;
+        multaFgts = 0;
+        seguroDesemprego = 0;
+
+        totalFeriasProporcionais = 0;
+        decimoTerceiro = 0;
+    }
+
+    if(tipo === "acordo"){
+
+        avisoPrevio =
+        salario / 2;
+
+        multaFgts =
+        (fgts * 0.40) / 2;
+
+        seguroDesemprego = 0;
+    }
+
+    /* ===============================
+       TOTAL SEM SEGURO
+    =============================== */
+
+    let totalSemSeguro =
+    saldoSalario +
+    avisoPrevio +
+    feriasVencidas +
+    totalFeriasProporcionais +
+    decimoTerceiro +
+    fgts +
+    multaFgts;
+
+    /* ===============================
+       TOTAL COM SEGURO
+    =============================== */
+
+    let totalComSeguro =
+    totalSemSeguro +
+    seguroDesemprego;
+
+    return {
+
+        salario,
+
+        totalMeses,
+
+        saldoSalario,
+
+        avisoPrevio,
+
+        feriasVencidas,
+
+        totalFeriasProporcionais,
+
+        decimoTerceiro,
+
+        fgts,
+
+        multaFgts,
+
+        seguroDesemprego,
+
+        totalSemSeguro,
+
+        totalComSeguro,
+
+        dataAdmissao:
+        formatarData(dataAdmissao),
+
+        dataRescisao:
+        formatarData(dataRescisao)
+    };
+}
+
+function gerarRelatorio(){
+
+    let d = calcularValores();
+
+    if(!d){
+        return;
+    }
+
+    document.getElementById(
+        "tabelaRelatorio"
+    ).innerHTML = `
+
+    <tr>
+        <td>Salário Base</td>
+        <td>R$ ${formatarMoeda(d.salario)}</td>
+    </tr>
+
+    <tr>
+        <td>Data de Admissão</td>
+        <td>${d.dataAdmissao}</td>
+    </tr>
+
+    <tr>
+        <td>Data da Rescisão</td>
+        <td>${d.dataRescisao}</td>
+    </tr>
+
+    <tr>
+        <td>Meses Trabalhados</td>
+        <td>${d.totalMeses}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Saldo de Salário</td>
+        <td>R$ ${formatarMoeda(d.saldoSalario)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Aviso Prévio</td>
+        <td>R$ ${formatarMoeda(d.avisoPrevio)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Férias Vencidas + 1/3</td>
+        <td>R$ ${formatarMoeda(d.feriasVencidas)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Férias Proporcionais + 1/3</td>
+        <td>R$ ${formatarMoeda(d.totalFeriasProporcionais)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>13º Proporcional</td>
+        <td>R$ ${formatarMoeda(d.decimoTerceiro)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>FGTS</td>
+        <td>R$ ${formatarMoeda(d.fgts)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Multa FGTS</td>
+        <td>R$ ${formatarMoeda(d.multaFgts)}</td>
+    </tr>
+
+    <tr class="destaque-amarelo">
+        <td>Seguro-Desemprego</td>
+        <td>R$ ${formatarMoeda(d.seguroDesemprego)}</td>
+    </tr>
+    `;
+
+    document.getElementById(
+        "valorTotal"
+    ).innerHTML =
+    "R$ " +
+    formatarMoeda(d.totalSemSeguro);
+
+    document.getElementById(
+        "valorTotalSeguro"
+    ).innerHTML =
+    "R$ " +
+    formatarMoeda(d.totalComSeguro);
+}
+
+function enviarWhatsApp(){
+
+    let d = calcularValores();
+
+    if(!d){
+        return;
+    }
+
+    let mensagem =
+`CÁLCULO TRABALHISTA - RESCISÃO
+
+Salário Base:
+R$ ${formatarMoeda(d.salario)}
+
+Data de Admissão:
+${d.dataAdmissao}
+
+Data da Rescisão:
+${d.dataRescisao}
+
+Meses Trabalhados:
+${d.totalMeses}
+
+Saldo de Salário:
+R$ ${formatarMoeda(d.saldoSalario)}
+
+Aviso Prévio:
+R$ ${formatarMoeda(d.avisoPrevio)}
+
+Férias Vencidas + 1/3:
+R$ ${formatarMoeda(d.feriasVencidas)}
+
+Férias Proporcionais + 1/3:
+R$ ${formatarMoeda(d.totalFeriasProporcionais)}
+
+13º Proporcional:
+R$ ${formatarMoeda(d.decimoTerceiro)}
+
+FGTS:
+R$ ${formatarMoeda(d.fgts)}
+
+Multa FGTS:
+R$ ${formatarMoeda(d.multaFgts)}
+
+Seguro-Desemprego:
+R$ ${formatarMoeda(d.seguroDesemprego)}
+
+TOTAL SEM SEGURO:
+R$ ${formatarMoeda(d.totalSemSeguro)}
+
+TOTAL COM SEGURO:
+R$ ${formatarMoeda(d.totalComSeguro)}
+`;
+
+    let texto =
+    encodeURIComponent(mensagem);
+
+    let link =
+    "https://wa.me/?text=" + texto;
+
+    window.open(link, "_blank");
+}
+
+</script>
+
+</body>
+</html>
